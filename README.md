@@ -37,9 +37,9 @@ https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/singbox-con
 | `Game` | 游戏及游戏平台下载 | `Proxy` |
 | `DIRECT` | 直连 | — |
 
-## 订阅注入脚本 sub-store-config.js
+## 订阅注入脚本
 
-[sub-store-config.js](./sub-store-config.js) 默认把订阅中的节点和端点添加到模板已有的所有 `selector` 和 `urltest` 策略组，保留各组原有选项。你可以使用自己的 sing-box JSON 模板，也可以使用本仓库提供的两份模板。
+`sub-store-config.js` 默认把订阅中的节点和端点添加到模板已有的所有 `selector` 和 `urltest` 策略组，保留各组原有选项。你可以使用自己的 sing-box JSON 模板，也可以使用本仓库提供的两份模板。
 
 ### 使用方法
 
