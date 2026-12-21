@@ -65,22 +65,86 @@ https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/singbox-con
 
 ## 转换规则集
 
-`sub-store-file.js` 把同一份规则列表转换成不同客户端使用的格式。
+[sub-store-file.js](https://github.com/inkzer0/substore-script-shelf/blob/main/sub-store-file.js) 用于将同一份规则列表实时转换为不同客户端所需的规则集格式。
 
-1. 在 Sub-Store 新建普通文件，填入 `DOMAIN-SUFFIX,example.com` 这类规则，每行一条。
-2. 在「脚本操作」中填入下面的链接。
+只需维护一份源文件，各客户端通过 `target` 参数获取对应格式的规则集。修改源文件后，各客户端下次更新规则集时即可同步生效。
+
+### 支持的格式
+
+| 客户端 | 请求参数 | 输出格式 |
+|---|---|---|
+| sing-box | `?target=singbox` | JSON（source） |
+| Mihomo / Clash | `?target=clash` | YAML（classical） |
+| Quantumult X | `?target=qx` | QX 规则 |
+| Surge | `?target=surge` | Surge 规则 |
+| Loon / Shadowrocket 等 | `?target=text` | 通用纯文本 |
+
+### 使用方法
+
+1. 在 Sub-Store 的「文件管理」中新建普通文件，填入规则，每行一条。
+
+   ```text
+   DOMAIN,example.com
+   DOMAIN-SUFFIX,google.com
+   DOMAIN-KEYWORD,youtube
+   IP-CIDR,192.168.0.0/16,no-resolve
+   ```
+
+2. 在「脚本操作」中选择「远程链接」，填入以下地址，无需额外参数。
 
    ```text
    https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/sub-store-file.js
    ```
 
-3. 可在复制出的文件链接 [https://example.com/api/file/XXX](https://example.com/api/file/XXX) 中用 `target` 指定输出格式，例如下面的链接会返回 sing-box 规则集。
+3. 保存文件，复制 Sub-Store 生成的文件链接，在链接末尾添加对应的 `target` 参数。
 
-   ```text
-   https://example.com/api/file/XXX?target=singbox
-   ```
+### 链接示例
 
-   上面的下载链接仅为示例，请使用你从 Sub-Store 复制的文件链接。
+假设生成的文件链接为：
+
+```text
+https://example.com/api/file/MyRule
+```
+
+**sing-box**
+
+```text
+https://example.com/api/file/MyRule?target=singbox
+```
+
+**Mihomo / Clash**
+
+```text
+https://example.com/api/file/MyRule?target=clash
+```
+
+**Quantumult X**
+
+```text
+https://example.com/api/file/MyRule?target=qx&policy=Global
+```
+
+**Surge**
+
+```text
+https://example.com/api/file/MyRule?target=surge
+```
+
+### 功能说明
+
+- 支持 Surge 风格纯文本、Clash YAML、Quantumult X 等源规则格式。
+- 自动合并重复规则，跳过目标客户端不支持的规则。
+- 支持根据客户端的 User-Agent 自动识别输出格式，未识别时输出通用纯文本。
+- 支持通过 `policy` 参数指定 Quantumult X 的策略名称，默认为 `proxy`。
+
+建议显式指定 `target` 参数，避免客户端 User-Agent 变化影响格式识别。
+
+### 注意事项
+
+- sing-box 引用规则集时使用 `"format": "source"`。
+- Mihomo 引用规则集时使用 `behavior: classical`。
+- `target` 参数添加在 Sub-Store 生成的文件链接末尾，脚本链接无需修改。
+- Node.js 部署的 Sub-Store 需设置环境变量 `SUB_STORE_FRONTEND_BACKEND_PATH`，可将其设为 `/`。
 
 ## 节点批量重命名
 
