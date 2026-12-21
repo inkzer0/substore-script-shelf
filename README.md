@@ -4,14 +4,60 @@
 
 ## 生成 sing-box 配置
 
-`sub-store-config.js` 把订阅里的节点和端点填入模板已有的 `selector` 和 `urltest` 策略组，生成完整配置。
+根据客户端使用的 sing-box 内核版本选择对应模板。两份模板共用 `sub-store-config.js` 脚本，通过 Sub-Store 自动注入订阅节点。
 
-1. 在 Sub-Store 的「文件管理」里选用你的 sing-box JSON 模板。
-2. 在「脚本操作」中填入下面的链接，再用参数编辑器把订阅链接填到 `url`。
+### 配置模板
+
+**sing-box 1.14.x**
+
+```text
+https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/singbox-config-1.14.json
+```
+
+**sing-box 1.15.0-beta.4**
+
+```text
+https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/singbox-config-1.15-beta4.json
+```
+
+### 版本差异
+
+| 配置项 | 1.14.x | 1.15.0-beta.4 |
+|---|---|---|
+| TUN 协议栈 | `mixed` | sing-tun 原生协议栈 |
+| DNS 竞速失败处理 | 显式返回 `SERVFAIL` | 使用默认 DNS 服务器 |
+| `route_only` | 不支持 | 已启用，解析结果仅用于分流，支持域名的代理仍接收原始域名 |
+
+### 使用方法
+
+1. 在 Sub-Store 的「文件管理」中新建文件，内容选择「远程」，填入对应版本的配置模板链接。
+
+2. 在「脚本操作」中选择「远程链接」，填入以下地址。
 
    ```text
    https://raw.githubusercontent.com/inkzer0/substore-script-shelf/main/sub-store-config.js
    ```
+
+3. 打开参数编辑器，根据订阅来源选择一种填写方式。
+
+   | 订阅来源 | 参数 | 示例 |
+   |---|---|---|
+   | 已有订阅 | `name` | `name=机场名称` |
+   | 组合订阅 | `type`、`name` | `type=组合订阅&name=组合名称` |
+   | 远程订阅 | `url` | `url=https://example.com/sub` |
+
+4. 保存文件，复制 Sub-Store 生成的文件链接，导入 sing-box 客户端。
+
+### 策略组说明
+
+| 策略组 | 用途 | 默认选择 |
+|---|---|---|
+| `Proxy` | 常规代理及未匹配流量 | 第一个订阅节点 |
+| `Global` | AI、Google、微软、社交媒体等 | `Proxy` |
+| `Game` | 游戏及游戏平台下载 | `Proxy` |
+| `DIRECT` | 直连 | — |
+
+脚本默认将订阅节点注入所有 `selector` 和 `urltest` 策略组，并保留模板已有的选项。各策略组可以独立选择节点。
 
 此脚本改自 [xream/scripts 的 sing-box 模板脚本](https://github.com/xream/scripts/blob/main/surge/modules/sub-store-scripts/sing-box/template.js)。
 
@@ -33,19 +79,6 @@
    ```
 
    上面的下载链接仅为示例，请使用你从 Sub-Store 复制的文件链接。
-
-## singbox配置
-
-示例配置：
-   ```text
-   https://raw.githubusercontent.com/inkzer0/substore-script-shelf/refs/heads/main/singbox-config.json
-   ```
-该配置的用法：使用substore的脚本注入订阅
-
-1.在substore打开file（文件），内容选远程，填入上方json链接
-
-2.脚本处理处，填入`sub-store-config.js` 
-
 
 ## 节点批量重命名
 
